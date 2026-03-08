@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+# 获取脚本所在目录的绝对路径
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# 首先运行检查 print 日志的钩子
+"$SCRIPT_DIR/check-print-hook.sh"
+check_print_exit_code=$?
+
+# 如果检查 print 日志的钩子失败，则中止提交
+if [ $check_print_exit_code -ne 0 ]; then
+    echo "检查 print 日志的钩子失败，中止提交。"
+    exit $check_print_exit_code
+fi
+
+# 然后运行 luacheck 检查钩子
+"$SCRIPT_DIR/luacheck-hook.sh"
+luacheck_exit_code=$?
+
+# 如果 luacheck 检查钩子失败，则中止提交
+if [ $luacheck_exit_code -ne 0 ]; then
+    echo "Luacheck 检查钩子失败，中止提交。"
+    exit $luacheck_exit_code
+fi
+
+# 如果两个钩子都成功执行，允许提交
+exit 0
